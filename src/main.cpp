@@ -12,14 +12,6 @@
 // Define buzzer pin
 #define BUZZER_PIN 21
 
-/* This is the structure for the Busy Idle and Error States */
-struct esp32State {
-  bool busy = false;
-  bool idle = false;
-  bool error = false; 
-}; 
-
-static esp32State esp32CurrentState;
 
 void StateHandler(const std::string&);
 

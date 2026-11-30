@@ -221,8 +221,13 @@ Telemetry
         what's going on with the system. We'll be using Blynk
 
     
-
-
+Error Status    
+    I need a way for if a respective system function detects an error, i need
+    a way to tell which function called the error, and also make all other functions 
+    stop. For example, if the ADC goes down or isnt able to read, we should 
+    rapidly depressurize the system, and hold in error state until we get 
+    a signal clear the error, or maybe the system would need to be restarted
+    
 
 
 

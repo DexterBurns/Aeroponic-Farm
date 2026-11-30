@@ -120,7 +120,9 @@ int getADCValue(int requested_channel){
 }
 
 //Outside Function for stuff to be able to start and stop the ADC Reading
-//Start = True, Stop = False
+//Start = True, Stop = False.
+//Whatever calls this will prably be running inifnitely until adcStartStop variblw
+// has changed to false.
 int startStopADC(bool start_stop){
 
     // Start the ADC if true
@@ -147,12 +149,14 @@ int perpetualADCRead(){
         int result = readADC();
 
         //If we lose communications with the ADC. Stop reading from it, and set an error state.
+        // and depressurize the whole system. 
         if (result = -1){
 
             adcStartStop = false;
-
+            
         }
 
     }
+    
 }
 
