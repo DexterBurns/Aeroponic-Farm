@@ -227,6 +227,11 @@ Error Status
     stop. For example, if the ADC goes down or isnt able to read, we should 
     rapidly depressurize the system, and hold in error state until we get 
     a signal clear the error, or maybe the system would need to be restarted
+
+    I only added a way to check what status the system is in. I think it makes sense
+    to leave it up to the specific system function's watchdog to determine when it should go into
+    safet / error detected mode. The Motor wil have its own safety watchdog to watch for the error 
+    variable to be set, and if it is, the motor will just always be deactivated, for example. 
     
 
 

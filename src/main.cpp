@@ -12,9 +12,6 @@
 // Define buzzer pin
 #define BUZZER_PIN 21
 
-
-void StateHandler(const std::string&);
-
 /* End */
 
 
@@ -68,8 +65,21 @@ void setup() {
   Serial.printf("Total PSRAM: %d bytes\n", ESP.getPsramSize());
   Serial.printf("Free PSRAM: %d bytes\n", ESP.getFreePsram());
 
+  //Init Solenoids
+  initSolenoids();
+
   //Initialize ADC 
-  initADC();
+  int adc_init = initADC();
+
+  // If the ADC failed...
+  if(adc_init == -1){
+    while(true){
+      //Depressurize the system, forever until reset
+      activateAllSolenoids(100000);
+    }
+  }
+
+  // Should be a function here to call a check ADC readings, se if they are in a safe range.
 
   //Setting pinmode of Start pin
   initButton();
@@ -217,43 +227,6 @@ void calculatePressureTask(void *parameters){
     //Calculate Pressure
     int success = calculatePressure();
     
-  }
-
-}
-
-// Function to handle the current state of the ESP32. Something should be
-// reading this at all times
-void StateHandler(const std::string& state){
-
-  if (state == "idle"){
-    esp32CurrentState.idle = true;
-    esp32CurrentState.busy = false;
-    esp32CurrentState.error = false;
-  }
-
-  else if (state == "busy"){
-    esp32CurrentState.idle = false;
-    esp32CurrentState.busy = true;
-    esp32CurrentState.error = false;
-  }
-
-  else if (state == "error"){
-    esp32CurrentState.idle = false;
-    esp32CurrentState.busy = false;
-    esp32CurrentState.error = true;
-    
-  }
-
-}
-
-// Function to constantly evaluate the state of the ESP32
-void StateEvaluator(){
-
-  // Other states don't matter. If we are in error state. STOP Everyhting and go into recovery mode
-  if (esp32CurrentState.error == true){
-
-    //Stop the Motor at the very least 
-
   }
 
 }

@@ -31,40 +31,54 @@ struct adcValues {
 
 adcValues adc_currentReadings;
 
-// Opening serial connection. RS485 is on the Serial1 UART
-Serial1.begin(9600, SERIAL_8N1, ADCRX_PIN, ADCTX_PIN)
+
 
 //Opening Serial Connection and initializing ADC
 int initADC(){
 
+    // Opening serial connection. RS485 is on the Serial1 UART, Serial1 is implicitly defined.
+    Serial1.begin(9600, SERIAL_8N1, ADCRX_PIN, ADCTX_PIN)
+
     // Create the Modbus object we'll be using. Address of ADC is 1
     adc_bus.begin(1, Serial1);
 
-    //Set the mode of each channel on the ADC. All of them will be mode 0
-    //for voltage measurement. Check waveshare docs for mode 
-    for (int i = 0;  i <= 7; i++){
+    bool init_success = false;
+    int retries = 0;
 
-        //Setting the data in the local buffer as 0 for each position. 8 positions
-        //as that is the size of the waceshare adc buffer
-        adc_bus.setTransmitBuffer(i, 0);
+    while (init_success == false){
+        
+        //Set the mode of each channel on the ADC. All of them will be mode 0
+        //for voltage measurement. Check waveshare docs for mode 
+        for (int i = 0;  i <= 7; i++){
 
-    }
+            //Setting the data in the local buffer as 0 for each position. 8 positions
+            //as that is the size of the waceshare adc buffer
+            adc_bus.setTransmitBuffer(i, 0);
 
-    // Now to send the call to write the values in our buffer to the ADC
-    uint8_t result = adc_bus.writeMultipleRegisters(0x1000, 8)
+        }
 
-    // Check result against success value
-    if (result == adc.ku8MBSuccess){
-        Serial.println("Initial Settings set to Voltage Measurement Successful")
+        // Now to send the call to write the values in our buffer to the ADC
+        uint8_t result = adc_bus.writeMultipleRegisters(0x1000, 8)
 
-        // Initial settings change was successful
-        return 0; 
-    }
+        // Check result against success value
+        if (result == adc.ku8MBSuccess){
+            Serial.println("Initial Settings set to Voltage Measurement Successful")
 
-    // Configuration failed. Print error.
-    else{
-        Serial.print("Configuration failed. Error: 0x, Trying again.");
-        return -1;
+            // Initial settings change was successful
+            init_success = true;
+            return 0; 
+        }
+
+        // Configuration failed. Print error.
+        else{
+            Serial.print("Configuration failed. Error: 0x, Trying again.");
+            retries++;
+
+            //Gonna keep retrying until we get connected to the ADC. If not, then stop the system.
+            if (retries >= 60){
+                return -1;
+            }
+        }
     }
 
 }
