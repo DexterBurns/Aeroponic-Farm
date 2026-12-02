@@ -11,11 +11,22 @@
 
 // Define ADC Pin for the pressure pump
 #define TRANSDUCER_PIN 10 //SDA pin for data from the ADC
-#define SCLK_PIN 8
 #define UPPER_PSI_LIMIT 95  // Upper limit for pressure in PSI to avoid overpressurization
 #define LOWER_PSI_LIMIT 75  // Lower limit for pressure in PSI to avoid underpressurization
 /* PREFS, saved memory, be careful editing this!*/
 // Save min ADC pressure value, max ADC pressure value
+
+/* How this should work:
+    Init pressure transducer
+        Create objects for each transducer. Each one should be able to call its pressure, by giving the ADC spot it belongs
+        to physically, (check notes) Maybe this should be a class
+    
+    Function to call a specific transducer's value in PSI
+    Function to call that transducer's value in ADC 
+*/
+
+
+
 
 int off_duration_scale = 7; // Scale for repressurizing debug function
 
@@ -75,13 +86,6 @@ void initTransducer(){
     
     /* Initializing Pressure Structure with Smoothing */
     pressureData.pressureStructInit();
-
-    /* Setup for the ADC. 32 Samples per second. */
-    Wire.begin(TRANSDUCER_PIN, SCLK_PIN); 
-
-    ads.begin();   
-    ads.setGain(Gain::ONE_4096MV);
-    ads.setDataRate(Rate::ADS1115_32SPS);
 
 }
 

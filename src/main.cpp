@@ -65,21 +65,26 @@ void setup() {
   Serial.printf("Total PSRAM: %d bytes\n", ESP.getPsramSize());
   Serial.printf("Free PSRAM: %d bytes\n", ESP.getFreePsram());
 
-  //Init Solenoids
-  initSolenoids();
-
-  //Initialize ADC 
+  //Initialize ADC. should always be th first thing initialized and checked
   int adc_init = initADC();
 
   // If the ADC failed...
   if(adc_init == -1){
     while(true){
       //Depressurize the system, forever until reset
+      activatePValve(100000);
       activateAllSolenoids(100000);
     }
   }
 
-  // Should be a function here to call a check ADC readings, se if they are in a safe range.
+  // Should be a function here to call a check pressure transducer readings, see if they are in a safe range.
+  // Init Solenoids
+  initSolenoids();
+  checkPTransducerReadings(); //Make this function exist. If readings are above our threshold, depressurize the system to a lower PSI. 
+
+  // Check the height of the nutrients are too low, throw an error and call for more nutrients to be added.
+  checkLevelReaderS(); 
+  checkNutrientLevels();
 
   //Setting pinmode of Start pin
   initButton();
@@ -97,8 +102,6 @@ void setup() {
   // Create RTOS Task that will constantly calculate and monitor pressure
   xTaskCreate(calculatePressureTask, "Pressure Calc", 2048, NULL, 4, NULL);
   
-
-
   // Init Scheduler parameters
   schedulerInit();
   // Init main misting parameters

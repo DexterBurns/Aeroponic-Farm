@@ -234,5 +234,16 @@ Error Status
     variable to be set, and if it is, the motor will just always be deactivated, for example. 
     
 
+Order of items connected to the ADC:
+    ADC1 : Transducer 1
+    ADC2 : Transducer 2
+    ADC3 : Transducer 3
+    ADC4 : Level Reader 1 (High)
+    ADC5 : Level Reader 2 (Medium)
+    ADC6 : Level Reader 3 (Low)
+    ADC7 : Button
+    ADC8 : Unused
 
+
+    
 
