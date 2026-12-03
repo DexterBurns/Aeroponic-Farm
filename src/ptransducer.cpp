@@ -25,9 +25,6 @@
     Function to call that transducer's value in ADC 
 */
 
-
-
-
 int off_duration_scale = 7; // Scale for repressurizing debug function
 
 // loading and setup for saving the min and max pressures calculated for 
@@ -39,6 +36,14 @@ Smoothed <int> p_transducer_ADC;
 /* External ADC setup */
 using namespace ADS1X15;
 ADS1115<TwoWire> ads(Wire);
+
+// This function to construct the transducer
+Transducer::constructSensor(int id) : transducer_id(id) {
+
+    // Attach the ADC object to this object
+    
+}
+
 
 // Scope to constructor, and define variables. 
 // This function 

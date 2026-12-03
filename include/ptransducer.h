@@ -7,6 +7,19 @@
 #include <Preferences.h>
 #include <Smoothed.h> // Sensor smoothing library
 
+class Transducer {
+    private:
+        float pressurePSI;
+
+    public:
+        constructSensor();
+        getPressureInPSI();
+        getPressureInADC();
+        const int transducer_id; 
+};
+
+
+
 struct pressureStruct {
     Smoothed <int> currentPressure_ADC; //moving avg of pressure in ADC values
     Smoothed <int> currentPressure_PSI; //moving avg of pressure in PSI
