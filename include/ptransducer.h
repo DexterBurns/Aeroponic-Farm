@@ -7,15 +7,20 @@
 #include <Preferences.h>
 #include <Smoothed.h> // Sensor smoothing library
 
-class Transducer {
+//Spec for the cheap transducers. 0.5V on no pressure, 4.5V on max pressure
+class Transducer() {
     private:
         float pressurePSI;
+        const int max_PSI; // Max PSI of the transducer
+
 
     public:
-        constructSensor();
+        Transducer(int id, int max_PSI_of_transducer);
         getPressureInPSI();
         getPressureInADC();
-        const int transducer_id; 
+        const int transducer_id; //ID for the transducer = position on ADC
+        int minADCVal;
+        int maxADCVal; 
 };
 
 

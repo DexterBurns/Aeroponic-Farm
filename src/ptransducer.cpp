@@ -37,13 +37,43 @@ Smoothed <int> p_transducer_ADC;
 using namespace ADS1X15;
 ADS1115<TwoWire> ads(Wire);
 
-// This function to construct the transducer
-Transducer::constructSensor(int id) : transducer_id(id) {
+// This function to construct the transducer. transducer ID should = analog slot device is connected to. 
+Transducer::Transducer(int id, int max_PSI_of_transducer) : transducer_id(id), max_PSI(max_PSI_of_transducer){
 
-    // Attach the ADC object to this object
-    
+    // if it's the 100 psi transducer, use regular values
+    if (max_PSI == 100){
+        minADCVal = 500 //0.5 volts
+        maxADCVal = 4500 //4.5 volts
+    }
+ 
+    // 26.67 in ADC value for every psi (4000mV/150psi)
+    // 26.67 * 100 = 2667mV + 500mv = 3167mV or 3.167 Volts on the ADC 
+    else if (max_PSI == 150){
+        minADCVal = 500 //0.5 volts, 0 psi
+        maxADCVal = 3167 //3.167 volts or 100 psi
+    }
+
+    // just use safe values if for some reason this fails 
+    else{
+        Printl("Invalid PSI value. Try either 100 or 150. Using minimum values as a safeguard. ");
+        minADCVal = 500 //0.5 volts, 0 psi
+        maxADCVal = 1000 //3.167 volts or 100 psi
+    }
+
+    //Object constructed, we just need the transducer ID to never change.
+    Printl("Transducer ", transducer_id, " created. ");
 }
 
+// Should return the right psi based on 
+int Transducer::getPressureInPSI(int adc_value){
+
+    // Range is 500 mV to 4500 mV. 
+    int bounded = constrain(adc_value, minADCVal, maxADCVal);
+    int psi_from_adc = map(bounded, minADCVal, maxADCVal, 0, 100); //Maps ADC values to PSI
+
+    return psi_from_adc; 
+
+}
 
 // Scope to constructor, and define variables. 
 // This function 
