@@ -62,4 +62,9 @@ void testPSILimits_debug(unsigned long, int);
 // and matching it with the pressure read on the manual pressure reader
 void config_pTransducer_debug(int);
 
+// New Functions
+bool checkAllTransducersForOverPressure();
+
+
+
 #endif

@@ -86,11 +86,12 @@ void setup() {
   
   bool transducer_init =  initTransducer();
 
+  // Failsafe mode if the system is overpressurized 
   if (transducer_init == false){
 
     FailSafeMode();
 
-  } //Make this function exist. If readings are above our threshold, depressurize the system to a lower PSI. 
+  } 
 
   // Check the height of the nutrients are too low, throw an error and call for more nutrients to be added.
   checkLevelReaderS(); 
@@ -250,7 +251,7 @@ void FailSafeMode(SystemFunctionError passed_error){
   String error = "empty"; 
   //Maybe a struct here where we could say which function failed to init. 
   switch (passed_error) {
-    case SystemFunctionError::TransducerOverPressure: error = "Overpressure";
+    case SystemFunctionError::Transducer_OverPressure: error = "Overpressure";
     case SystemFunctionError::ADC_InitFail: error = "ADC Init Fail"; 
   }
 
