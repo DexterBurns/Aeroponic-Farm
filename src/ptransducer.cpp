@@ -8,6 +8,7 @@
 #include "Smoothed.h" // Sensor smoothing library
 #include <Wire.h>
 #include <ADS1X15.h>
+#include <adcComms.h>
 
 // Define ADC Pin for the pressure pump
 #define TRANSDUCER_PIN 10 //SDA pin for data from the ADC
@@ -36,6 +37,33 @@ Smoothed <int> p_transducer_ADC;
 /* External ADC setup */
 using namespace ADS1X15;
 ADS1115<TwoWire> ads(Wire);
+
+Transducer transducer_100_1(0, 100);
+Transducer transducer_150_1(1, 150);
+Transducer transducer_150_2(2, 150);
+
+// We'll just manually initialize our 3 transducers 
+bool initTransducer(){
+
+    // Check for overpressurization on ititilaization.
+    // If any transducer is overpressurized, return system is in overpressure state
+    return checkAllTransducersForOverPressure(); 
+    
+}
+// Check all transducers for overpressure.
+bool checkAllTransducersForOverPressure(){
+
+    if (  (transducer_100_1.checkOverPressure() || 
+            transducer_150_1.checkOverPressure() || 
+            transducer_150_2.checkOverPressure())  ){
+                return true; 
+            }
+
+    else{
+        return false;
+    }
+}
+
 
 // This function to construct the transducer. transducer ID should = analog slot device is connected to. 
 Transducer::Transducer(int id, int max_PSI_of_transducer) : transducer_id(id), max_PSI(max_PSI_of_transducer){
@@ -75,6 +103,29 @@ int Transducer::getPressureInPSI(int adc_value){
 
 }
 
+int Transducer::getPressureInADC(){
+
+    // Get ADC value from the specified channel. 
+    // Transducer ID == Channel 
+    return getADCValue(transducer_id);
+
+}
+
+// True on overpressure
+bool Transducer::checkOverPressure(){
+
+    int current_reading = getPressureInADC();
+
+    if (current_reading > maxADCVal){
+        return true;
+    }
+
+    else{
+        return false; 
+    }
+}
+
+
 // Scope to constructor, and define variables. 
 // This function 
 void pressureStruct::pressureStructInit()
@@ -104,25 +155,31 @@ void pressureStruct::pressureStructInit()
     pressureData.adc_maxPressure = adc_maxPressure_hold;
 
 }
+
 // Make the global instance volatile
 pressureStruct pressureData;
 
-// Initialize transducer
+/* // Initialize transducer
 void initTransducer(){
 
     save_data.begin("press_minmax", false); //activates the namespace and inits it
 
-    /* Calling Data from memory based on last min and max pressure saved.*/
+    // Calling Data from memory based on last min and max pressure saved.
     int adc_minPressure_hold = save_data.getInt("minADC", -1); 
     int adc_maxPressure_hold = save_data.getInt("maxADC", -1);
 
     Serial.printf("Loaded min ADC Pressure:%d\n", adc_minPressure_hold);
     Serial.printf("Loaded max ADC Pressure:%d\n", adc_maxPressure_hold);
     
-    /* Initializing Pressure Structure with Smoothing */
+    // Initializing Pressure Structure with Smoothing 
     pressureData.pressureStructInit();
 
-}
+} */
+
+
+
+
+
 
 // Function to read transducer value. Returns ADC value
 int readTransducer() {

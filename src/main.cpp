@@ -7,7 +7,6 @@
 #include "tasks.h"
 #include "scheduler.h"
 #include <Preferences.h>
-#include <string>
 
 // Define buzzer pin
 #define BUZZER_PIN 21
@@ -52,6 +51,12 @@ int saved_length_main;
 int saved_daynight_main;
 int continue_cycle_main;
 
+//Dont forget to add the other errors that could happen.
+enum class SystemFunctionError {
+  Transducer_OverPressure,
+  ADC_InitFail,
+}
+
 
 void setup() {
 
@@ -70,17 +75,22 @@ void setup() {
 
   // If the ADC failed...
   if(adc_init == -1){
-    while(true){
-      //Depressurize the system, forever until reset
-      activatePValve(100000);
-      activateAllSolenoids(100000);
-    }
-  }
 
+      FailSafeMode();
+      
+  }
+  
   // Should be a function here to call a check pressure transducer readings, see if they are in a safe range.
   // Init Solenoids
   initSolenoids();
-  checkPTransducerReadings(); //Make this function exist. If readings are above our threshold, depressurize the system to a lower PSI. 
+  
+  bool transducer_init =  initTransducer();
+
+  if (transducer_init == false){
+
+    FailSafeMode();
+
+  } //Make this function exist. If readings are above our threshold, depressurize the system to a lower PSI. 
 
   // Check the height of the nutrients are too low, throw an error and call for more nutrients to be added.
   checkLevelReaderS(); 
@@ -230,6 +240,27 @@ void calculatePressureTask(void *parameters){
     //Calculate Pressure
     int success = calculatePressure();
     
+  }
+
+}
+
+// Failsafe mode incase something fails
+void FailSafeMode(SystemFunctionError passed_error){
+
+  String error = "empty"; 
+  //Maybe a struct here where we could say which function failed to init. 
+  switch (passed_error) {
+    case SystemFunctionError::TransducerOverPressure: error = "Overpressure";
+    case SystemFunctionError::ADC_InitFail: error = "ADC Init Fail"; 
+  }
+
+  message = "Activated Failsafe mode. Init Failed. Error is:"
+  message += error;
+
+  while(true){
+    //Depressurize the system, forever until reset
+    Serial.println(message);
+    activatePValve(100000);
   }
 
 }
