@@ -1,7 +1,8 @@
 #ifndef ADCCOMMS_H
 #define ADCCOMMS_H
 
-
+// Max value of the ADC
+#define ADC_MAX_VALUE 4500
 //Variable that Start/Stops our perpetual ADC readings
 bool adcStartStop = false;
 

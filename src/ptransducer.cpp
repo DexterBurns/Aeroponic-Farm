@@ -10,6 +10,11 @@
 #include <ADS1X15.h>
 #include <adcComms.h>
 
+//TRANSDUCER ADC Positions
+#define TRANSDUCER100 0
+#define TRANSDUCER150_1 1
+#define TRANSDUCER150_2 2
+
 // Define ADC Pin for the pressure pump
 #define TRANSDUCER_PIN 10 //SDA pin for data from the ADC
 #define UPPER_PSI_LIMIT 95  // Upper limit for pressure in PSI to avoid overpressurization
@@ -38,9 +43,10 @@ Smoothed <int> p_transducer_ADC;
 using namespace ADS1X15;
 ADS1115<TwoWire> ads(Wire);
 
-Transducer transducer_100_1(0, 100);
-Transducer transducer_150_1(1, 150);
-Transducer transducer_150_2(2, 150);
+//Pins 0 1 and 2 for the transducers
+Transducer transducer_100_1(TRANSDUCER100, 100);
+Transducer transducer_150_1(TRANSDUCER150_1, 150);
+Transducer transducer_150_2(TRANSDUCER150_2, 150);
 
 // We'll just manually initialize our 3 transducers 
 bool initTransducer(){

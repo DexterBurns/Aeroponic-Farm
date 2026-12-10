@@ -94,6 +94,7 @@ void setup() {
   } 
 
   // Check the height of the nutrients are too low, throw an error and call for more nutrients to be added.
+  initLevelReaders();
   checkLevelReaderS(); 
   checkNutrientLevels();
 
